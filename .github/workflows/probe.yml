@@ -23,3 +23,6 @@ jobs:
 
       - name: Fabric Loader latest versions
         run: curl -s "https://maven.fabricmc.net/net/fabricmc/fabric-loader/maven-metadata.xml" | grep -o '<version>[^<]*</version>' | tail -15
+
+      - name: Gradle current release
+        run: curl -s "https://services.gradle.org/versions/current"
