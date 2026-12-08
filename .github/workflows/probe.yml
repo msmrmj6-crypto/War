@@ -1,0 +1,22 @@
+name: Probe versions
+
+on:
+  workflow_dispatch: {}
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Loom versions
+        run: curl -s https://maven.fabricmc.net/net/fabricmc/fabric-loom/maven-metadata.xml | tail -c 4000
+
+      - name: MC version manifest check
+        run: |
+          curl -s https://piston-meta.mojang.com/mc/game/version_manifest_v2.json \
+          | python3 -c "import json,sys; d=json.load(sys.stdin); vs=[v['id'] for v in d['versions']]; print([v for v in vs if v.startswith('1.21')][:60])"
+
+      - name: Yarn versions for 1.21.11
+        run: curl -s "https://maven.fabricmc.net/net/fabricmc/yarn/maven-metadata.xml" | grep -o '<version>1.21.11[^<]*</version>' | tail -20
+
+      - name: Fabric API versions for 1.21.11
+        run: curl -s "https://maven.fabricmc.net/net/fabricmc/fabric-api/fabric-api/maven-metadata.xml" | grep -o '<version>[^<]*1.21.11[^<]*</version>' | tail -20
