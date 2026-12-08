@@ -1,0 +1,27 @@
+{
+	"schemaVersion": 1,
+	"id": "war",
+	"version": "${version}",
+	"name": "War",
+	"description": "Command an army of AI combat bots: spawn them solo or in up to 4 teams, set them loose on real players, or pit teams against each other.",
+	"authors": [
+		"msmrmj6-crypto"
+	],
+	"contact": {
+		"homepage": "https://github.com/msmrmj6-crypto/war"
+	},
+	"license": "MIT",
+	"environment": "*",
+	"entrypoints": {
+		"main": [
+			"com.war.mod.WarMod"
+		]
+	},
+	"mixins": [],
+	"depends": {
+		"fabricloader": ">=0.19.3",
+		"minecraft": "~1.21.11",
+		"java": ">=21",
+		"fabric-api": "*"
+	}
+}

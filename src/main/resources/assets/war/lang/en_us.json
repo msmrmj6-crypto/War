@@ -1,0 +1,12 @@
+{
+	"entity.war.war_bot": "War Bot",
+	"command.war.no_permission": "You do not have permission to use this command.",
+	"command.war.spawned": "Spawned %s %s bot(s) (tier: %s, gear: %s).",
+	"command.war.ak_activated": "Your bots are now hostile and will attack any real player they can see.",
+	"command.war.team_joined": "%s has joined Team %s.",
+	"command.war.war_declared": "Team %s and Team %s are now at war!",
+	"command.war.invalid_team": "Team number must be between 1 and 4.",
+	"command.war.invalid_class": "Unknown bot class '%s'. Valid classes: %s.",
+	"command.war.invalid_tier": "Unknown tier '%s'. Valid tiers: lt, mt, ht.",
+	"command.war.invalid_gear": "Unknown gear '%s'. Valid gear: diamond, netherite."
+}
