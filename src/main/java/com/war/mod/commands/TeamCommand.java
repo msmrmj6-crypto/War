@@ -5,6 +5,7 @@ import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.context.CommandContext;
 import com.war.mod.team.TeamManager;
+import net.minecraft.server.command.CommandManager;
 import net.minecraft.server.command.ServerCommandSource;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.text.Text;
@@ -24,7 +25,7 @@ public final class TeamCommand {
 
 	public static void register(CommandDispatcher<ServerCommandSource> dispatcher) {
 		dispatcher.register(literal("team")
-				.requires(source -> source.hasPermissionLevel(2))
+				.requires(source -> CommandManager.requirePermissionLevel(CommandManager.GAMEMASTERS_CHECK).test(source))
 				.then(argument("teamId", IntegerArgumentType.integer(1, 4))
 						.then(argument("playerName", StringArgumentType.word())
 								.executes(TeamCommand::joinTeam))));

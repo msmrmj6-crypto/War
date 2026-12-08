@@ -10,6 +10,7 @@ import com.war.mod.entity.WarBotClass;
 import com.war.mod.entity.WarBotEntity;
 import com.war.mod.entity.WarTier;
 import com.war.mod.team.TeamManager;
+import net.minecraft.server.command.CommandManager;
 import net.minecraft.server.command.ServerCommandSource;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
@@ -35,7 +36,7 @@ public final class WwCommand {
 
 	public static void register(CommandDispatcher<ServerCommandSource> dispatcher) {
 		dispatcher.register(literal("ww")
-				.requires(source -> source.hasPermissionLevel(2))
+				.requires(source -> CommandManager.requirePermissionLevel(CommandManager.GAMEMASTERS_CHECK).test(source))
 
 				.then(literal("ak").executes(WwCommand::activateTeamless))
 

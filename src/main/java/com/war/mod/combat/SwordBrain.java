@@ -34,7 +34,7 @@ public class SwordBrain implements CombatBrain {
 
 		if (shouldRaiseShield(bot)) {
 			if (!bot.isUsingItem()) {
-				bot.startUsingItem(Hand.OFF_HAND);
+				bot.setCurrentHand(Hand.OFF_HAND);
 			}
 		} else if (bot.isUsingItem() && bot.getActiveHand() == Hand.OFF_HAND) {
 			bot.stopUsingItem();
@@ -68,11 +68,11 @@ public class SwordBrain implements CombatBrain {
 	 * Mace - i.e. a jump-smash about to land - and raises the shield in response.
 	 */
 	private boolean shouldRaiseShield(WarBotEntity bot) {
-		if (!(bot.getWorld() instanceof ServerWorld)) {
+		if (!(bot.getEntityWorld() instanceof ServerWorld)) {
 			return false;
 		}
 
-		List<LivingEntity> nearby = bot.getWorld().getEntitiesByClass(
+		List<LivingEntity> nearby = bot.getEntityWorld().getEntitiesByClass(
 				LivingEntity.class,
 				bot.getBoundingBox().expand(SHIELD_SCAN_RADIUS, SHIELD_SCAN_RADIUS, SHIELD_SCAN_RADIUS),
 				entity -> entity != bot && entity.isAlive()

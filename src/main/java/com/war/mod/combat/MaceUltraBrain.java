@@ -39,7 +39,7 @@ public class MaceUltraBrain implements CombatBrain {
 		if (grounded && jumpWindupCooldown == 0 && distance <= ATTACK_RANGE + 1.5) {
 			bot.getJumpControl().setActive();
 			bot.addVelocity(0.0, 0.35, 0.0);
-			bot.velocityModified = true;
+			bot.velocityDirty = true;
 			jumpWindupCooldown = 50;
 		}
 
@@ -55,19 +55,19 @@ public class MaceUltraBrain implements CombatBrain {
 
 		boolean hit = bot.performBaseAttack(target);
 
-		if (hit && bonus > 0 && bot.getWorld() instanceof ServerWorld serverWorld) {
+		if (hit && bonus > 0 && bot.getEntityWorld() instanceof ServerWorld serverWorld) {
 			target.damage(serverWorld, bot.getDamageSources().mobAttack(bot), (float) bonus);
 		}
 
-		if (hit && bot.getWorld() instanceof ServerWorld) {
+		if (hit && bot.getEntityWorld() instanceof ServerWorld) {
 			// Smash knockback + a self-bounce back into the air, echoing the "aerial
 			// bounce" combo the original bot design was going for.
-			Vec3d push = target.getPos().subtract(bot.getPos()).normalize().multiply(0.6, 0.35, 0.6);
+			Vec3d push = target.getEntityPos().subtract(bot.getEntityPos()).normalize().multiply(0.6, 0.35, 0.6);
 			target.addVelocity(push.x, push.y, push.z);
-			target.velocityModified = true;
+			target.velocityDirty = true;
 
 			bot.addVelocity(0.0, 0.5, 0.0);
-			bot.velocityModified = true;
+			bot.velocityDirty = true;
 		}
 	}
 

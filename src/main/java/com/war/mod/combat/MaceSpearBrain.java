@@ -31,9 +31,9 @@ public class MaceSpearBrain implements CombatBrain {
 		// Lunge in from just outside melee range instead of ambling up - reads as a
 		// deliberate strike rather than a mob shuffling toward the player.
 		if (lungeCooldown == 0 && distance <= LUNGE_TRIGGER_DISTANCE && distance > 1.5) {
-			Vec3d toTarget = target.getPos().subtract(bot.getPos()).normalize();
+			Vec3d toTarget = target.getEntityPos().subtract(bot.getEntityPos()).normalize();
 			bot.addVelocity(toTarget.x * 0.55, 0.12, toTarget.z * 0.55);
-			bot.velocityModified = true;
+			bot.velocityDirty = true;
 			lungeCooldown = 30;
 		}
 
@@ -45,11 +45,11 @@ public class MaceSpearBrain implements CombatBrain {
 		bot.swingHand(net.minecraft.util.Hand.MAIN_HAND);
 		boolean hit = bot.performBaseAttack(target);
 
-		if (hit && bot.getWorld() instanceof ServerWorld serverWorld) {
+		if (hit && bot.getEntityWorld() instanceof ServerWorld) {
 			// A light shove on every landed hit sells the "thrust" feel of a spear.
-			Vec3d push = target.getPos().subtract(bot.getPos()).normalize().multiply(0.35, 0.1, 0.35);
+			Vec3d push = target.getEntityPos().subtract(bot.getEntityPos()).normalize().multiply(0.35, 0.1, 0.35);
 			target.addVelocity(push.x, push.y, push.z);
-			target.velocityModified = true;
+			target.velocityDirty = true;
 		}
 	}
 

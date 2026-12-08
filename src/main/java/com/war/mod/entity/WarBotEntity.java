@@ -16,8 +16,10 @@ import net.minecraft.entity.attribute.DefaultAttributeContainer;
 import net.minecraft.entity.attribute.EntityAttributes;
 import net.minecraft.entity.mob.ZombieEntity;
 import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.nbt.NbtCompound;
 import net.minecraft.server.world.ServerWorld;
+import net.minecraft.storage.ReadView;
+import net.minecraft.storage.WriteView;
+import net.minecraft.util.Uuids;
 import net.minecraft.world.World;
 
 import java.util.UUID;
@@ -90,7 +92,7 @@ public class WarBotEntity extends ZombieEntity {
 		this.ownerUuid = ownerUuid;
 		this.combatBrain = botClass.createBrain(this);
 		this.applyTierStats();
-		if (this.getWorld() instanceof ServerWorld serverWorld) {
+		if (this.getEntityWorld() instanceof ServerWorld serverWorld) {
 			LoadoutFactory.equip(serverWorld, this, botClass, gear);
 		}
 	}
@@ -159,7 +161,10 @@ public class WarBotEntity extends ZombieEntity {
 
 	/** Wraps the base melee attack (damage, knockback, enchantments) so combat brains don't need protected access. */
 	public boolean performBaseAttack(LivingEntity target) {
-		return this.tryAttack(target);
+		if (this.getEntityWorld() instanceof ServerWorld serverWorld) {
+			return this.tryAttack(serverWorld, target);
+		}
+		return false;
 	}
 
 	/** True if `other` belongs to a team that is currently at war with this bot's team. */
@@ -167,36 +172,34 @@ public class WarBotEntity extends ZombieEntity {
 		if (this.team <= 0 || other.team <= 0 || this.team == other.team) {
 			return false;
 		}
-		if (!(this.getWorld() instanceof ServerWorld serverWorld)) {
+		if (!(this.getEntityWorld() instanceof ServerWorld serverWorld)) {
 			return false;
 		}
 		return TeamManager.get(serverWorld).areAtWar(this.team, other.team);
 	}
 
 	@Override
-	public void writeCustomDataToNbt(NbtCompound nbt) {
-		super.writeCustomDataToNbt(nbt);
-		nbt.putString("WarBotClass", botClass.id);
-		nbt.putString("WarTier", tier.id);
-		nbt.putInt("WarTeam", team);
-		nbt.putBoolean("WarAggressive", aggressive);
+	protected void writeCustomData(WriteView view) {
+		super.writeCustomData(view);
+		view.putString("WarBotClass", botClass.id);
+		view.putString("WarTier", tier.id);
+		view.putInt("WarTeam", team);
+		view.putBoolean("WarAggressive", aggressive);
 		if (ownerUuid != null) {
-			nbt.putUuid("WarOwner", ownerUuid);
+			view.put("WarOwner", Uuids.CODEC, ownerUuid);
 		}
 	}
 
 	@Override
-	public void readCustomDataFromNbt(NbtCompound nbt) {
-		super.readCustomDataFromNbt(nbt);
-		WarBotClass savedClass = WarBotClass.fromId(nbt.getString("WarBotClass", WarBotClass.SWORD.id));
-		WarTier savedTier = WarTier.fromId(nbt.getString("WarTier", WarTier.MT.id));
+	protected void readCustomData(ReadView view) {
+		super.readCustomData(view);
+		WarBotClass savedClass = WarBotClass.fromId(view.getString("WarBotClass", WarBotClass.SWORD.id));
+		WarTier savedTier = WarTier.fromId(view.getString("WarTier", WarTier.MT.id));
 		this.botClass = savedClass != null ? savedClass : WarBotClass.SWORD;
 		this.tier = savedTier != null ? savedTier : WarTier.MT;
-		this.team = nbt.getInt("WarTeam", 0);
-		this.aggressive = nbt.getBoolean("WarAggressive", false);
-		if (nbt.containsUuid("WarOwner")) {
-			this.ownerUuid = nbt.getUuid("WarOwner");
-		}
+		this.team = view.getInt("WarTeam", 0);
+		this.aggressive = view.getBoolean("WarAggressive", false);
+		view.read("WarOwner", Uuids.CODEC).ifPresent(uuid -> this.ownerUuid = uuid);
 		this.combatBrain = this.botClass.createBrain(this);
 	}
 }

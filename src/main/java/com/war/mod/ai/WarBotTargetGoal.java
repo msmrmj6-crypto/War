@@ -40,7 +40,7 @@ public class WarBotTargetGoal extends Goal {
 		}
 		rescanCooldown = 10;
 
-		if (!(bot.getWorld() instanceof ServerWorld serverWorld)) {
+		if (!(bot.getEntityWorld() instanceof ServerWorld serverWorld)) {
 			return false;
 		}
 
