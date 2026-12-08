@@ -20,3 +20,6 @@ jobs:
 
       - name: Fabric API versions for 1.21.11
         run: curl -s "https://maven.fabricmc.net/net/fabricmc/fabric-api/fabric-api/maven-metadata.xml" | grep -o '<version>[^<]*1.21.11[^<]*</version>' | tail -20
+
+      - name: Fabric Loader latest versions
+        run: curl -s "https://maven.fabricmc.net/net/fabricmc/fabric-loader/maven-metadata.xml" | grep -o '<version>[^<]*</version>' | tail -15
