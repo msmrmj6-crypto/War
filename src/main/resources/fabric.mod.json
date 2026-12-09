@@ -15,6 +15,9 @@
 	"entrypoints": {
 		"main": [
 			"com.war.mod.WarMod"
+		],
+		"client": [
+			"com.war.mod.client.WarModClient"
 		]
 	},
 	"mixins": [],
