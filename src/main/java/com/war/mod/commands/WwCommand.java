@@ -112,8 +112,9 @@ public final class WwCommand {
 		}
 
 		String teamNote = teamed ? (" (team " + teamId + ")") : "";
+		GearMaterial finalGear = gear;
 		source.sendFeedback(() -> Text.literal(
-				"Spawned " + count + " " + botClass.id + " bot(s), tier " + tier.id + ", " + gear.id + " gear" + teamNote + "."
+				"Spawned " + count + " " + botClass.id + " bot(s), tier " + tier.id + ", " + finalGear.id + " gear" + teamNote + "."
 		), true);
 		return count;
 	}
