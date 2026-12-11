@@ -28,13 +28,10 @@ jobs:
           javap -p net/minecraft/entity/LivingEntity.class | grep -i "tryattack\|attackdamage\|getattack\|damage("
           echo "---- tryAttack bytecode ----"
           javap -p -c net/minecraft/entity/LivingEntity.class > /tmp/probe/livingentity_full.txt
-          grep -n "tryAttack" /tmp/probe/livingentity_full.txt
+          LINE=$(grep -n "public boolean tryAttack" /tmp/probe/livingentity_full.txt | head -1 | cut -d: -f1)
+          echo "tryAttack starts at line $LINE"
+          sed -n "${LINE},$((LINE+250))p" /tmp/probe/livingentity_full.txt
           echo "---- ZombieEntity methods ----"
           javap -p net/minecraft/entity/mob/ZombieEntity.class || true
           echo "---- HostileEntity methods ----"
           javap -p net/minecraft/entity/mob/HostileEntity.class || true
-      - name: Upload full disassembly
-        uses: actions/upload-artifact@v4
-        with:
-          name: livingentity-disasm
-          path: /tmp/probe/livingentity_full.txt
