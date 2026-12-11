@@ -26,14 +26,19 @@ jobs:
           done
           JAR=$(find ~/.gradle/caches -path "*loom*" -iname "*.jar" 2>/dev/null | xargs -I{} sh -c 'unzip -l "{}" 2>/dev/null | grep -q "net/minecraft/server/command/CommandManager.class" && echo {}' | head -1)
           echo "Using jar: $JAR"
+          BRIGADIER_JAR=$(find ~/.gradle/caches/modules-2 -iname "brigadier*.jar" 2>/dev/null | grep -v sources | head -1)
+          echo "Using brigadier jar: $BRIGADIER_JAR"
           mkdir -p /tmp/probe
           cd /tmp/probe
-          unzip -o "$JAR" "net/minecraft/server/command/CommandManager.class" "net/minecraft/server/command/ServerCommandSource.class" "com/mojang/brigadier/tree/CommandNode.class" "net/minecraft/server/command/PermissionCheck.class" -d .
-          echo "---- CommandManager ----"
-          javap -p net/minecraft/server/command/CommandManager.class
+          unzip -o "$JAR" "net/minecraft/server/command/*.class" -d . || true
+          unzip -o "$BRIGADIER_JAR" "com/mojang/brigadier/tree/*.class" -d . || true
+          echo "---- CommandManager classes (all, incl. nested) ----"
+          find net/minecraft/server/command -iname "CommandManager*.class"
+          for f in net/minecraft/server/command/CommandManager*.class; do
+            echo "=== $f ==="
+            javap -p "$f" || true
+          done
           echo "---- ServerCommandSource ----"
-          javap -p net/minecraft/server/command/ServerCommandSource.class
-          echo "---- PermissionCheck ----"
-          javap -p net/minecraft/server/command/PermissionCheck.class || true
+          javap -p net/minecraft/server/command/ServerCommandSource.class || true
           echo "---- CommandNode ----"
           javap -p com/mojang/brigadier/tree/CommandNode.class || true
