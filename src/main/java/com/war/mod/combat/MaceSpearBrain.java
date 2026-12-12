@@ -28,7 +28,7 @@ public class MaceSpearBrain implements CombatBrain {
 	private static final int COOLDOWN_TICKS = 16;
 	private static final double LUNGE_TRIGGER_DISTANCE = 3.2;
 
-	private static final int WIND_CHARGE_COOLDOWN_TICKS = 70; // ~3.5s between self-launches
+	private static final int WIND_CHARGE_COOLDOWN_TICKS = 60; // ~3s between self-launches
 	private static final double WIND_CHARGE_TRIGGER_DISTANCE = 4.5;
 	private static final double SMASH_HEIGHT_BONUS_PER_BLOCK = 0.6;
 	private static final double MAX_SMASH_BONUS_DAMAGE = 8.0;
@@ -37,6 +37,7 @@ public class MaceSpearBrain implements CombatBrain {
 	private int lungeCooldown = 0;
 	private int windChargeCooldown = 0;
 	private boolean lastAttackWasSmash = false;
+	private int consecutivePokes = 0;
 
 	public MaceSpearBrain(WarBotEntity bot) {
 	}
@@ -104,6 +105,10 @@ public class MaceSpearBrain implements CombatBrain {
 		}
 
 		this.lastAttackWasSmash = smash;
+		// A smash is the committed hit, so it resets the swap streak; consecutive
+		// plain pokes get progressively faster, same as a player getting into the
+		// rhythm of swapping weapons back and forth.
+		this.consecutivePokes = smash ? 0 : Math.min(this.consecutivePokes + 1, 3);
 	}
 
 	@Override
@@ -120,6 +125,12 @@ public class MaceSpearBrain implements CombatBrain {
 	public int getPostAttackCooldownTicks() {
 		// "Spear swap": a plain grounded poke doesn't commit the bot to the Mace's full
 		// recovery window, but a committed jump-smash still pays the full cooldown.
-		return lastAttackWasSmash ? COOLDOWN_TICKS : Math.max(4, COOLDOWN_TICKS / 2);
+		// Getting into a swap rhythm (several pokes in a row) shaves a bit more off
+		// each time, down to a floor so it never becomes free.
+		if (lastAttackWasSmash) {
+			return COOLDOWN_TICKS;
+		}
+		double swapFactor = 0.5 - (0.08 * consecutivePokes); // 0.5 -> 0.42 -> 0.34 -> 0.26
+		return Math.max(4, (int) Math.round(COOLDOWN_TICKS * swapFactor));
 	}
 }

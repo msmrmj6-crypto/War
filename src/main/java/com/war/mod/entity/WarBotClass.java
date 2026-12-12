@@ -1,6 +1,7 @@
 package com.war.mod.entity;
 
 import com.war.mod.combat.CombatBrain;
+import com.war.mod.combat.MaceBrain;
 import com.war.mod.combat.MaceSpearBrain;
 import com.war.mod.combat.MaceUltraBrain;
 import com.war.mod.combat.SwordBrain;
@@ -11,6 +12,7 @@ import com.war.mod.combat.SwordBrain;
  * a matching CombatBrain implementation in com.war.mod.combat to extend it.
  */
 public enum WarBotClass {
+	MACE("mace"),
 	MACE_SPEAR("macespear"),
 	MACE_ULTRA("maceultra"),
 	SWORD("sword");
@@ -41,6 +43,7 @@ public enum WarBotClass {
 
 	public CombatBrain createBrain(WarBotEntity bot) {
 		return switch (this) {
+			case MACE -> new MaceBrain(bot);
 			case MACE_SPEAR -> new MaceSpearBrain(bot);
 			case MACE_ULTRA -> new MaceUltraBrain(bot);
 			case SWORD -> new SwordBrain(bot);

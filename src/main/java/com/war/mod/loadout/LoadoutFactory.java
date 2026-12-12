@@ -42,7 +42,7 @@ public final class LoadoutFactory {
 		boolean netherite = gear == GearMaterial.NETHERITE;
 
 		switch (botClass) {
-			case MACE_SPEAR, MACE_ULTRA -> bot.equipStack(EquipmentSlot.MAINHAND, new ItemStack(Items.MACE));
+			case MACE, MACE_SPEAR, MACE_ULTRA -> bot.equipStack(EquipmentSlot.MAINHAND, new ItemStack(Items.MACE));
 			case SWORD -> {
 				bot.equipStack(EquipmentSlot.MAINHAND, new ItemStack(netherite ? Items.NETHERITE_SWORD : Items.DIAMOND_SWORD));
 				bot.equipStack(EquipmentSlot.OFFHAND, new ItemStack(Items.SHIELD));

@@ -60,6 +60,7 @@ public class WarBotAttackGoal extends Goal {
 		return switch (bot.getBotClass()) {
 			case MACE_ULTRA -> 1.1;
 			case MACE_SPEAR -> 1.25;
+			case MACE -> 1.15;
 			case SWORD -> 1.15;
 		};
 	}
