@@ -156,7 +156,7 @@ public class WarBotEntity extends ZombieEntity {
 	}
 
 	public void resetAttackCooldown() {
-		attackCooldown = combatBrain.getCooldownTicks();
+		attackCooldown = combatBrain.getPostAttackCooldownTicks();
 	}
 
 	/** Wraps the base melee attack (damage, knockback, enchantments) so combat brains don't need protected access. */

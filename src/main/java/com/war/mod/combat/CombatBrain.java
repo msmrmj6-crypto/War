@@ -21,4 +21,15 @@ public interface CombatBrain {
 
 	/** Ticks between attacks once in range. */
 	int getCooldownTicks();
+
+	/**
+	 * Ticks to wait before the next attack, read right after executeAttack() just ran.
+	 * Defaults to getCooldownTicks(), but a brain can override this to vary the
+	 * cooldown per hit - e.g. a full commitment after a big smash, but a shorter
+	 * "weapon swap" cooldown after a quick poke, mirroring how real players avoid the
+	 * Mace's full recovery window by swapping weapons after a non-smash hit.
+	 */
+	default int getPostAttackCooldownTicks() {
+		return getCooldownTicks();
+	}
 }
