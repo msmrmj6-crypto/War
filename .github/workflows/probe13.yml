@@ -1,0 +1,50 @@
+name: Probe PlayerLikeEntity API
+on:
+  workflow_dispatch:
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          java-version: '25'
+          distribution: 'temurin'
+      - name: Grant execute permission for gradlew
+        run: chmod +x gradlew
+      - name: Prime Gradle cache (build, ignore failure)
+        run: ./gradlew build --stacktrace
+        continue-on-error: true
+      - name: Inspect PlayerLikeEntity and related classes
+        run: |
+          set -x
+          JAR=$(find ~/.gradle/caches -path "*loom*" -iname "*.jar" 2>/dev/null | xargs -I{} sh -c 'unzip -l "{}" 2>/dev/null | grep -q "net/minecraft/entity/LivingEntity.class" && echo {}' | head -1)
+          mkdir -p /tmp/probe
+          cd /tmp/probe
+          unzip -o "$JAR" \
+            "net/minecraft/entity/PlayerLikeEntity.class" \
+            "net/minecraft/client/network/ClientPlayerLikeEntity.class" \
+            "net/minecraft/entity/player/SkinTextures.class" \
+            "net/minecraft/entity/player/SkinTextures\$Model.class" \
+            "net/minecraft/client/render/entity/state/BipedEntityRenderState.class" \
+            "net/minecraft/client/render/entity/state/ArmedEntityRenderState.class" \
+            "net/minecraft/client/render/entity/model/BipedEntityModel.class" \
+            "net/minecraft/entity/mob/ZombieEntity.class" \
+            -d . || true
+          find net/minecraft -iname "*.class" 2>/dev/null | sort
+          for f in \
+            net/minecraft/entity/PlayerLikeEntity.class \
+            net/minecraft/client/network/ClientPlayerLikeEntity.class \
+            net/minecraft/entity/player/SkinTextures.class \
+            "net/minecraft/entity/player/SkinTextures\$Model.class" \
+            net/minecraft/client/render/entity/state/BipedEntityRenderState.class \
+            net/minecraft/client/render/entity/state/ArmedEntityRenderState.class \
+            net/minecraft/client/render/entity/model/BipedEntityModel.class ; do
+            if [ -f "$f" ]; then
+              echo "=== $f ==="
+              javap -p "$f"
+            fi
+          done
+          echo "---- does ZombieEntity (our superclass) already implement PlayerLikeEntity? ----"
+          javap -p net/minecraft/entity/mob/ZombieEntity.class | head -3
