@@ -33,6 +33,11 @@ public class WarBotAttackGoal extends Goal {
 	}
 
 	@Override
+	public void stop() {
+		bot.setSprinting(false);
+	}
+
+	@Override
 	public void tick() {
 		LivingEntity target = bot.getTarget();
 		if (target == null) return;
@@ -45,11 +50,15 @@ public class WarBotAttackGoal extends Goal {
 
 		if (distanceSq <= range * range) {
 			bot.getNavigation().stop();
+			bot.setSprinting(false); // closing in to swing, not running anymore
 			if (bot.canAttackNow() && bot.getVisibilityCache().canSee(target)) {
 				bot.getCombatBrain().executeAttack(bot, target);
 				bot.resetAttackCooldown();
 			}
 		} else {
+			// Sprint while actually chasing so it moves and sounds like a real player
+			// running at an enemy instead of shuffling toward them.
+			bot.setSprinting(distanceSq > (range * 2.0) * (range * 2.0));
 			bot.getNavigation().startMovingTo(target, tier_SpeedModifier());
 		}
 	}
